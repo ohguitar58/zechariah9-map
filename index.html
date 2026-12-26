@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="initial-scale=1,maximum-scale=1,width=device-width">
+<title>스가랴 9장의 도시들 | The Cities of Zechariah 9</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/ol@10.7.0/ol.css">
+<style>
+html,body{height:100%;margin:0;font-family:'Noto Sans KR','Noto Sans',-apple-system,Arial,sans-serif;color:#172033}
+#map{position:absolute;inset:0}
+.box{background:rgba(255,255,255,.93);border-radius:8px;box-shadow:0 1px 6px rgba(0,0,0,.35);z-index:10}
+#top{position:absolute;top:8px;left:48px;right:8px;text-align:center;pointer-events:none;z-index:10}
+#title{display:inline-block;padding:5px 14px}
+#title .ko{font-size:23px;font-weight:bold;word-break:keep-all}#title .en{font-size:16px;color:#444}
+#legend{position:absolute;right:8px;bottom:56px;padding:6px 12px;font-size:18px;max-width:64vw;max-height:55%;overflow:auto}
+#legend .head{font-weight:bold;cursor:pointer;min-height:32px;line-height:32px}
+#legend .li{display:flex;align-items:center;gap:8px;min-height:40px}
+#legend.collapsed .li,#legend.collapsed .note{display:none}
+#legend .note{font-size:18px;color:#555;max-width:340px}
+.sw-p,.sw-q,.sw-g{width:20px;height:20px;border-radius:50%;background:#b5341b;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.4);flex:none;box-sizing:border-box}
+.sw-q{width:24px;height:24px;background:#fff;border:3px dashed #b5341b;box-shadow:none}
+.sw-g{background:#d99a00}
+.sw-a{width:28px;height:18px;background:rgba(181,52,27,.18);border:2px dashed #b5341b;flex:none}
+#zoom{position:absolute;left:8px;bottom:34px;display:flex;gap:6px;z-index:10;flex-wrap:wrap}
+#zoom button{font:bold 16px inherit;min-height:40px;border:1px solid #777;border-radius:8px;background:#fff;cursor:pointer;padding:4px 10px}
+#popup{position:absolute;background:#fff;border:1px solid #888;border-radius:8px;box-shadow:0 2px 10px rgba(0,0,0,.4);width:min(430px,calc(100vw - 40px));display:none}
+#pc{font-size:18px;line-height:1.4;max-height:58vh;overflow:auto;padding:10px 44px 10px 14px}
+#pc h2{font-size:21px;margin:0}#pc .ref{color:#555;margin:2px 0 4px}
+#pc ul{padding-left:1.2em;margin:4px 0}#pc .dist{margin-top:6px}
+#pc a{display:inline-block;font-size:21px;color:#1a5fb4;margin-top:8px;font-weight:bold}
+#close{position:absolute;top:2px;right:2px;width:42px;height:42px;line-height:42px;text-align:center;font-size:30px;cursor:pointer}
+@media (max-width:650px){#title .ko{font-size:17px}#title .en{font-size:12px}#legend{font-size:18px}#popup{width:calc(100vw - 24px)}#pc{max-height:48vh}}
+body.popup-open #legend,body.popup-open #zoom{display:none}
+</style>
+</head>
+<body>
+<div id="map"></div>
+<div id="top"><div id="title" class="box"><div class="ko">스가랴 9장의 도시들</div><div class="en">The Cities of Zechariah 9</div></div></div>
+<div id="legend" class="box"><div class="head">범례 / Legend ▾</div><div class="li"><span class="sw-p"></span><span>장소 / Place</span></div><div class="li"><span class="sw-q"></span><span>추정 위치 / Proposed</span></div><div class="li"><span class="sw-g"></span><span>예루살렘: 겸손한 왕 / The humble king</span></div><div class="note">이 순서는 여행 경로가 아닙니다.<br>The order is not a travel route.</div></div>
+<div id="zoom"><button id="all">전체 / All</button></div>
+<div id="popup"><span id="close">&times;</span><div id="pc"></div></div>
+<script src="https://cdn.jsdelivr.net/npm/ol@10.7.0/dist/ol.js"></script>
+<script>
+var CFG={"points": [{"id": "hadrach", "ko": "하드락", "en": "Hadrach", "lat": 35.905, "lon": 36.799, "ref": "슥 9:1 / Zech 9:1", "kind": "proposed", "dko": ["위치는 추정입니다.", "시리아 북부의 텔 아피스(Tell Afis)로 보는 견해를 따랐습니다."], "den": ["Location proposed.", "Shown at Tell Afis in northern Syria, a common identification."], "gq": "Tell Afis", "side": "left", "dy": 0, "dist": 480, "mi": 300}, {"id": "damascus", "ko": "다메섹", "en": "Damascus", "lat": 33.513, "lon": 36.3092, "ref": "슥 9:1 / Zech 9:1", "kind": "site", "dko": ["여호와의 말씀이 임하는 곳으로 하드락과 함께 나옵니다."], "den": ["Named with Hadrach as where the word of the Lord rests."], "gq": "Umayyad Mosque, Damascus", "side": "right", "dy": 0, "dist": 220, "mi": 140}, {"id": "hamath", "ko": "하맛", "en": "Hamath", "lat": 35.135, "lon": 36.75, "ref": "슥 9:2 / Zech 9:2", "kind": "site", "dko": ["오늘의 시리아 하마(Hama)입니다.", "다메섹과 접한 곳으로 나옵니다."], "den": ["Today Hama in Syria.", "It borders on Damascus in the oracle."], "gq": "Norias of Hama", "side": "right", "dy": 0, "dist": 400, "mi": 250}, {"id": "tyre", "ko": "두로", "en": "Tyre", "lat": 33.2708, "lon": 35.1961, "ref": "슥 9:2-4 / Zech 9:2-4", "kind": "site", "dko": ["페니키아의 항구 도시입니다.", "요새를 쌓고 은금을 쌓았다고 합니다."], "den": ["A Phoenician port city.", "It built a stronghold and heaped up silver and gold."], "gq": "Tyre World Heritage Site", "side": "left", "dy": 8, "dist": 170, "mi": 100}, {"id": "sidon", "ko": "시돈", "en": "Sidon", "lat": 33.5606, "lon": 35.3758, "ref": "슥 9:2 / Zech 9:2", "kind": "site", "dko": ["두로와 함께 나오는 페니키아의 도시입니다."], "den": ["A Phoenician city named with Tyre."], "gq": "Sidon Sea Castle", "side": "left", "dy": -8, "dist": 200, "mi": 120}, {"id": "ashkelon", "ko": "아스글론", "en": "Ashkelon", "lat": 31.6619, "lon": 34.5461, "ref": "슥 9:5 / Zech 9:5", "kind": "site", "dko": ["블레셋 도시입니다.", "지금 국립공원에는 후대 유적도 함께 있습니다."], "den": ["A Philistine city.", "The national park today also holds later remains."], "gq": "Ashkelon National Park", "side": "left", "dy": -6, "dist": 66, "mi": 41}, {"id": "gaza", "ko": "가사", "en": "Gaza", "lat": 31.505, "lon": 34.464, "ref": "슥 9:5 / Zech 9:5", "kind": "site", "dko": ["블레셋 도시입니다.", "표시는 오늘의 가자 구시가지 부근입니다."], "den": ["A Philistine city.", "Marked near the old city of today's Gaza."], "gq": "Great Omari Mosque, Gaza", "side": "left", "dy": 24, "dist": 79, "mi": 49}, {"id": "ekron", "ko": "에그론", "en": "Ekron", "lat": 31.7789, "lon": 34.8499, "ref": "슥 9:5, 7 / Zech 9:5, 7", "kind": "site", "dko": ["블레셋 도시입니다.", "텔 미크네(Tel Miqne) 유적입니다."], "den": ["A Philistine city.", "The mound of Tel Miqne."], "gq": "Tel Miqne Ekron", "side": "right", "dy": -22, "dist": 36, "mi": 23}, {"id": "ashdod", "ko": "아스돗", "en": "Ashdod", "lat": 31.7536, "lon": 34.6617, "ref": "슥 9:6 / Zech 9:6", "kind": "site", "dko": ["블레셋 도시입니다.", "텔 아스돗(Tel Ashdod) 위치를 표시했습니다."], "den": ["A Philistine city.", "Marked at Tel Ashdod."], "gq": "Tel Ashdod", "side": "left", "dy": -34, "dist": 54, "mi": 34}, {"id": "jerusalem", "ko": "예루살렘", "en": "Jerusalem", "lat": 31.778, "lon": 35.2354, "ref": "슥 9:9-10 / Zech 9:9-10", "kind": "goal", "dko": ["겸손하여 나귀 새끼를 타시는 왕이 임하는 곳입니다.", "그 왕은 이방 사람에게 화평을 전합니다."], "den": ["The humble king comes here, riding on a donkey's colt.", "He proclaims peace to the nations."], "gq": "Temple Mount Jerusalem", "side": "right", "dy": 16, "dist": null}], "region": null, "zoom": {"label": "블레셋 확대 / Philistia", "ids": ["ashkelon", "gaza", "ekron", "ashdod", "jerusalem"]}};
+var narrow=function(){return window.innerWidth<=650};
+var framed=true;try{framed=window.self!==window.top}catch(e){}
+var base=new ol.layer.Tile({source:new ol.source.XYZ({url:'https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}',maxZoom:19,attributions:'Powered by Esri · Esri, HERE, Garmin, FAO, NOAA, USGS, © OpenStreetMap contributors, and the GIS User Community'})});
+function xy(lon,lat){return ol.proj.fromLonLat([lon,lat])}
+var src=new ol.source.Vector();
+CFG.points.forEach(function(p){var f=new ol.Feature(new ol.geom.Point(xy(p.lon,p.lat)));f.set('p',p);src.addFeature(f)});
+var region=new ol.source.Vector();
+if(CFG.region){region.addFeature(new ol.Feature(new ol.geom.Polygon([CFG.region.map(function(c){return xy(c[0],c[1])})])))}
+var regionLayer=new ol.layer.Vector({source:region,style:new ol.style.Style({fill:new ol.style.Fill({color:'rgba(181,52,27,.14)'}),stroke:new ol.style.Stroke({color:'#b5341b',width:2,lineDash:[8,7]})})});
+var points=new ol.layer.Vector({source:src,style:function(f){
+ var p=f.get('p'),r=p.kind==='proposed'?12:(p.kind==='goal'?12:10),left=p.side==='left';
+ var img=p.kind==='region'?undefined:new ol.style.Circle({radius:r,fill:new ol.style.Fill({color:p.kind==='proposed'?'#fff':p.kind==='goal'?'#d99a00':'#b5341b'}),stroke:new ol.style.Stroke({color:p.kind==='proposed'?'#b5341b':'#fff',width:p.kind==='proposed'?3:2,lineDash:p.kind==='proposed'?[5,4]:undefined})});
+ var label=p.ko+'\n'+p.en+(p.kind==='proposed'?' (proposed)':'');
+ return new ol.style.Style({image:img,text:new ol.style.Text({text:label,textAlign:p.kind==='region'?'center':(left?'right':'left'),offsetX:p.kind==='region'?0:(left?-(r+4):r+4),offsetY:p.dy||0,font:'bold '+(narrow()?17:19)+"px 'Noto Sans KR',sans-serif",fill:new ol.style.Fill({color:'#172033'}),stroke:new ol.style.Stroke({color:'#fff',width:5})})});
+}});
+var map=new ol.Map({target:'map',layers:[base,regionLayer,points],view:new ol.View({center:xy(30,37),zoom:4})});
+function fit(ids){
+ var e=ol.extent.createEmpty();
+ src.getFeatures().forEach(function(f){if(!ids||ids.indexOf(f.get('p').id)>=0)ol.extent.extend(e,f.getGeometry().getExtent())});
+ var n=narrow();
+ map.getView().fit(e,{padding:n?[120,70,80,80]:[110,110,60,110],maxZoom:10,size:map.getSize()});
+}
+document.getElementById('all').onclick=function(){close();fit()};
+if(CFG.zoom){var b=document.createElement('button');b.textContent=CFG.zoom.label;b.onclick=function(){close();fit(CFG.zoom.ids)};document.getElementById('zoom').appendChild(b)}
+var pop=document.getElementById('popup'),pc=document.getElementById('pc');
+var ov=new ol.Overlay({element:pop,positioning:'bottom-center',offset:[0,-14],autoPan:{animation:{duration:250},margin:12}});
+map.addOverlay(ov);
+function close(){pop.style.display='none';document.body.classList.remove('popup-open')}
+document.getElementById('close').onclick=close;
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function list(a){return '<ul>'+a.map(function(t){return '<li>'+esc(t)+'</li>'}).join('')+'</ul>'}
+function open(f){
+ var p=f.get('p');
+ var h='<h2>'+esc(p.ko)+' / '+esc(p.en)+(p.kind==='proposed'?' (proposed)':'')+'</h2><div class="ref">'+esc(p.ref)+'</div>'+list(p.dko)+list(p.den);
+ if(p.dist){h+='<div class="dist">예루살렘에서 직선거리 약 '+p.dist.toLocaleString('en-US')+' km ('+p.mi.toLocaleString('en-US')+' mi)<br>About '+p.dist.toLocaleString('en-US')+' km ('+p.mi.toLocaleString('en-US')+' mi) from Jerusalem, straight line</div>'}
+ if(framed){h+='<a href="'+esc(location.pathname+'?open='+p.id)+'" target="_blank" rel="noopener">전체 지도에서 구글맵 사진 보기<br>Open full map for Google Maps photos</a>'}
+ else{h+='<a href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(p.gq)+'" target="_blank" rel="noopener">구글맵에서 사진 보기<br>Photos on Google Maps</a>'}
+ pc.innerHTML=h;pop.style.display='block';document.body.classList.add('popup-open');pc.scrollTop=0;
+ ov.setPosition(f.getGeometry().getCoordinates());
+}
+map.on('singleclick',function(e){
+ var f=map.forEachFeatureAtPixel(e.pixel,function(f){return f},{layerFilter:function(l){return l===points},hitTolerance:8});
+ if(f){open(f)}else if(map.hasFeatureAtPixel(e.pixel,{layerFilter:function(l){return l===regionLayer}})){open(src.getFeatures().filter(function(x){return x.get('p').kind==='region'})[0])}else{close()}
+});
+map.on('pointermove',function(e){map.getTargetElement().style.cursor=map.hasFeatureAtPixel(e.pixel,{hitTolerance:8})?'pointer':''});
+var lg=document.getElementById('legend');
+lg.querySelector('.head').onclick=function(){lg.classList.toggle('collapsed')};
+if(window.innerWidth<=900||window.innerHeight<=600)lg.classList.add('collapsed');
+map.updateSize();fit();
+var q=new URLSearchParams(location.search).get('open');
+if(q){src.getFeatures().forEach(function(f){if(f.get('p').id===q){map.getView().setCenter(f.getGeometry().getCoordinates());setTimeout(function(){open(f)},100)}})}
+</script>
+</body>
+</html>
